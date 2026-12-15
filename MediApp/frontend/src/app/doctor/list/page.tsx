@@ -1,6 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react"; // HOOK = gancho
 import Link from "next/link";
+import Icon from "../../components/Icon";
+import PageHeader from "../../components/PageHeader";
+import { initials } from "../../lib/format";
 
 export default function DoctorList() {
   const [doctors, setDoctors] = useState<any[]>([]); // Tipando como array de qualquer coisa
@@ -72,56 +75,90 @@ export default function DoctorList() {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <table className="table">
-        <thead>
-          <tr className="thead tr">
-            <td className="td">Name</td>
-            <td className="td">Login</td>
-            <td className="td">Medical Specialty</td>
-            <td className="td">Medical Record</td>
-            <td className="td">Email</td>
-            <td className="td">Phone number</td>
-            <th className="action-column"></th>
-          </tr>
-        </thead>
+      <PageHeader
+        eyebrow="Equipe"
+        title="Médicos"
+        subtitle="Profissionais do consultório, especialidades e contatos."
+        back={{ href: "/home", label: "Voltar ao início" }}
+        actions={
+          <Link href="/doctor/create" className="btn btn-primary">
+            <Icon name="plus" size={18} />
+            Novo médico
+          </Link>
+        }
+      />
 
-        <tbody className="doctors" id="doctors">
-          {!!doctors &&
-            doctors.map((doctor: any) => (
-              <tr key={doctor._id}>
-                <td className="td">{doctor.name}</td>
-                <td className="td">{doctor.login}</td>
-                <td className="td">{doctor.medicalSpecialty}</td>
-                <td className="td">{doctor.medicalRegistration}</td>
-                <td className="td">{doctor.email}</td>
-                <td className="td">{doctor.phone}</td>
-                <td className="">
-                  <button
-                    onClick={(e) => deleteDoctor(doctor._id)}
-                    className="action-button delete-button__list"
-                  >
-                    Delete
-                  </button>
-                  <Link href={`/doctor/edit/${doctor._id}`}>
-                    <button className="action-button edit-button__list">
-                      Edit
-                    </button>
-                  </Link>
-                </td>
+      <div className="table-card glass">
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Médico</th>
+                <th>Especialidade</th>
+                <th>Registro (CRM)</th>
+                <th>Contato</th>
+                <th className="col-actions">Ações</th>
               </tr>
-            ))}
-        </tbody>
-      </table>
-      <div>
-        {error && (
-          <div className="error-message" style={{ color: "red" }}>
-            {error}
+            </thead>
+
+            <tbody id="doctors">
+              {!!doctors &&
+                doctors.map((doctor: any) => (
+                  <tr key={doctor._id}>
+                    <td>
+                      <div className="person">
+                        <span className="avatar">{initials(doctor.name)}</span>
+                        <div className="person__meta">
+                          <span className="cell-strong">{doctor.name}</span>
+                          <span className="person__sub">@{doctor.login}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="badge badge-teal">{doctor.medicalSpecialty}</span>
+                    </td>
+                    <td>{doctor.medicalRegistration}</td>
+                    <td>
+                      <div className="person__meta">
+                        <span>{doctor.email}</span>
+                        <span className="person__sub">{doctor.phone}</span>
+                      </div>
+                    </td>
+                    <td className="col-actions">
+                      <div className="row-actions">
+                        <Link
+                          href={`/doctor/edit/${doctor._id}`}
+                          className="btn btn-sm btn-soft-navy"
+                        >
+                          <Icon name="edit" size={15} />
+                          Editar
+                        </Link>
+                        <button
+                          onClick={(e) => deleteDoctor(doctor._id)}
+                          className="btn btn-sm btn-soft-danger"
+                        >
+                          <Icon name="trash" size={15} />
+                          Excluir
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        {doctors.length === 0 && !error ? (
+          <div className="empty">Nenhum médico cadastrado ainda.</div>
+        ) : (
+          <div className="table-footer">
+            <span>
+              {doctors.length} {doctors.length === 1 ? "médico" : "médicos"}
+            </span>
           </div>
         )}
       </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
     </>
   );
 }

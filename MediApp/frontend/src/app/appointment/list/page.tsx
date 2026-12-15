@@ -1,6 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react"; // HOOK = gancho
 import Link from "next/link";
+import Icon from "../../components/Icon";
+import PageHeader from "../../components/PageHeader";
+import { formatDay, formatTime, initials } from "../../lib/format";
 
 export default function AppointmentList() {
   const [appointments, setAppointments] = useState(new Array());
@@ -93,79 +96,106 @@ export default function AppointmentList() {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <table>
-        <thead>
-          <tr>
-            <td>Date</td>
-            <td>Doctor</td>
-            <td>Pacient</td>
-            <th className="action-column"></th>
-            <th className="action-column"></th>
-            <th className="action-column"></th>
-            <th className="action-column"></th>
-          </tr>
-        </thead>
+      <PageHeader
+        eyebrow="Agenda"
+        title="Consultas"
+        subtitle="Atendimentos marcados, com o médico e o paciente de cada um."
+        back={{ href: "/home", label: "Voltar ao início" }}
+        actions={
+          <Link href="/appointment/create" className="btn btn-primary">
+            <Icon name="plus" size={18} />
+            Nova consulta
+          </Link>
+        }
+      />
 
-        <tbody className="appointments" id="appointments">
-          {!!appointments &&
-            appointments.map((appointment: any) => (
-              <tr key={appointment._id}>
-                <td>{appointment.date}</td>
-                <td>
-                  <label>{findDoctorName(appointment.doctorId)} </label>
-                </td>
-                <td>
-                  <label>{findPacientName(appointment.pacientId)} </label>
-                </td>
-                <td>
-                  <button
-                    onClick={(e) => deleteAppointment(appointment._id)}
-                    className="delete-button__list"
-                  >
-                    Delete
-                  </button>
-                </td>
-                <td>
-                  <Link
-                    href={`/appointment/edit/${appointment._id}`}
-                    className="edit-button__list"
-                  >
-                    Edit
-                  </Link>
-                </td>
-                <td>
-                  <Link
-                    href={`/prescription/${appointment._id}/create`}
-                    className="generate-button__list"
-                  >
-                    Create new prescription
-                  </Link>
-                </td>
-                <td>
-                  <Link
-                    href="/prescription/upload"
-                    className="upload-button__list"
-                  >
-                    Upload prescription
-                  </Link>
-                </td>
+      <div className="table-card glass">
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Médico</th>
+                <th>Paciente</th>
+                <th className="col-actions">Ações</th>
               </tr>
-            ))}
-        </tbody>
-      </table>
-      <div>
-        {error && (
-          <div
-            className="p-2 text-white border-gray-200 border-[1px] rounded-sm bg-red-400"
-            style={{ color: "red" }}
-          >
-            {error}
+            </thead>
+
+            <tbody className="appointments" id="appointments">
+              {!!appointments &&
+                appointments.map((appointment: any) => (
+                  <tr key={appointment._id}>
+                    <td>
+                      <div className="person">
+                        <span className="badge-icon" style={{ width: 38, height: 38, borderRadius: 12 }}>
+                          <Icon name="clock" size={17} />
+                        </span>
+                        <span className="date-chip">
+                          <strong>{formatTime(appointment.date)}</strong>
+                          <span>{formatDay(appointment.date)}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="person">
+                        <span className="avatar">{initials(findDoctorName(appointment.doctorId))}</span>
+                        <span className="cell-strong">{findDoctorName(appointment.doctorId)}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="person">
+                        <span className="avatar avatar--green">{initials(findPacientName(appointment.pacientId))}</span>
+                        <span>{findPacientName(appointment.pacientId)}</span>
+                      </div>
+                    </td>
+                    <td className="col-actions">
+                      <div className="row-actions">
+                        <Link
+                          href={`/prescription/${appointment._id}/create`}
+                          className="btn btn-sm btn-soft-green"
+                        >
+                          <Icon name="pill" size={15} />
+                          Nova receita
+                        </Link>
+                        <Link href="/prescription/upload" className="btn btn-sm btn-soft-teal">
+                          <Icon name="upload" size={15} />
+                          Enviar receita
+                        </Link>
+                        <Link
+                          href={`/appointment/edit/${appointment._id}`}
+                          className="btn btn-sm btn-soft-navy btn-icon"
+                          title="Editar consulta"
+                          aria-label="Editar consulta"
+                        >
+                          <Icon name="edit" size={15} />
+                        </Link>
+                        <button
+                          onClick={(e) => deleteAppointment(appointment._id)}
+                          className="btn btn-sm btn-soft-danger btn-icon"
+                          title="Excluir consulta"
+                          aria-label="Excluir consulta"
+                        >
+                          <Icon name="trash" size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        {Array.isArray(appointments) && appointments.length === 0 ? (
+          <div className="empty">Nenhuma consulta marcada.</div>
+        ) : (
+          <div className="table-footer">
+            <span>
+              {appointments?.length ?? 0} {appointments?.length === 1 ? "consulta" : "consultas"}
+            </span>
           </div>
         )}
       </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
     </>
   );
 }

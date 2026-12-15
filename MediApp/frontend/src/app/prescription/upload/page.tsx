@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "../../components/Icon";
+import PageHeader from "../../components/PageHeader";
+import { formatDate } from "../../lib/format";
 
 export default function PrescriptionCreate() {
   useEffect(() => {
@@ -102,78 +105,111 @@ export default function PrescriptionCreate() {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <table>
-        <thead>
-          <tr>
-            <td className="">Date</td>
-            <td className="">Medicine</td>
-            <td className="">Dosage</td>
-            <td className="">Instructions</td>
-            <th className="action-column"></th>
-            <th className="action-column"></th>
-            <th className="action-column"></th>
-          </tr>
-        </thead>
+      <PageHeader
+        eyebrow="Receitas"
+        title="Receitas"
+        subtitle="Gere o PDF da receita ou anexe o arquivo; depois é só baixar."
+        back={{ href: "/home", label: "Voltar ao início" }}
+        actions={
+          <Link href="/appointment/list" className="btn btn-primary">
+            <Icon name="calendar" size={18} />
+            Ir para consultas
+          </Link>
+        }
+      />
 
-        <tbody className="doctors" id="doctors">
-          {!!prescriptions &&
-            prescriptions.map((prescription: any, index) => (
-              <tr key={prescription._id || prescription.id || index}>
-                <td>{prescription.date}</td>
-                <td>{prescription.medicine}</td>
-                <td>{prescription.dosage}</td>
-                <td>{prescription.instructions}</td>
-
-                {!prescription.file && (
-                  <td>
-                    <label className="file-input">
-                      {file ? file.name : "Choose file"}
-                      <input
-                        type="file"
-                        name="file"
-                        onChange={(e) => setFile(e.target.files?.[0])}
-                      />
-                    </label>
-                  </td>
-                )}
-                {!prescription.file && (
-                  <td>
-                    <button
-                      onClick={(e) => uploadPrescription(prescription._id)}
-                      className="upload-button"
-                    >
-                      Upload
-                    </button>
-                  </td>
-                )}
-                {!prescription.file && (
-                  <td>
-                    <button
-                      onClick={(e) => generatePrescription(prescription._id)}
-                      className="generate-button"
-                    >
-                      Generate Prescription
-                    </button>
-                  </td>
-                )}
-                {prescription.file && (
-                  <td>
-                    <button
-                      onClick={(e) => showFile(prescription._id)}
-                      className=".submit-button__list"
-                    >
-                      Show file
-                    </button>
-                  </td>
-                )}
+      <div className="table-card glass">
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Medicamento</th>
+                <th>Dosagem</th>
+                <th>Instruções</th>
+                <th className="col-actions">Arquivo</th>
               </tr>
-            ))}
-        </tbody>
-      </table>
-      {!!error && <div className="error-message">{String(error)}</div>}
+            </thead>
+
+            <tbody className="doctors" id="doctors">
+              {!!prescriptions &&
+                prescriptions.map((prescription: any, index) => (
+                  <tr key={prescription._id || prescription.id || index}>
+                    <td>{formatDate(prescription.date)}</td>
+                    <td>
+                      <div className="person">
+                        <span className="badge-icon badge-icon--green" style={{ width: 36, height: 36, borderRadius: 11 }}>
+                          <Icon name="pill" size={16} />
+                        </span>
+                        <span className="cell-strong">{prescription.medicine}</span>
+                      </div>
+                    </td>
+                    <td>{prescription.dosage}</td>
+                    <td style={{ maxWidth: 260 }}>{prescription.instructions}</td>
+                    <td className="col-actions">
+                      <div className="row-actions">
+                        {!prescription.file && (
+                          <label className="file-input">
+                            <Icon name="file" size={15} />
+                            {file ? file.name : "Escolher arquivo"}
+                            <input
+                              type="file"
+                              name="file"
+                              onChange={(e) => setFile(e.target.files?.[0])}
+                            />
+                          </label>
+                        )}
+                        {!prescription.file && (
+                          <button
+                            onClick={(e) => uploadPrescription(prescription._id)}
+                            className="btn btn-sm btn-soft-teal"
+                          >
+                            <Icon name="upload" size={15} />
+                            Enviar
+                          </button>
+                        )}
+                        {!prescription.file && (
+                          <button
+                            onClick={(e) => generatePrescription(prescription._id)}
+                            className="btn btn-sm btn-action"
+                          >
+                            <Icon name="sparkle" size={15} />
+                            Gerar PDF
+                          </button>
+                        )}
+                        {prescription.file && (
+                          <>
+                            <span className="badge badge-green">
+                              <Icon name="check" size={14} />
+                              Arquivo anexado
+                            </span>
+                            <button
+                              onClick={(e) => showFile(prescription._id)}
+                              className="btn btn-sm btn-soft-navy"
+                            >
+                              <Icon name="download" size={15} />
+                              Baixar
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        {Array.isArray(prescriptions) && prescriptions.length === 0 ? (
+          <div className="empty">Nenhuma receita cadastrada.</div>
+        ) : (
+          <div className="table-footer">
+            <span>
+              {prescriptions?.length ?? 0} {prescriptions?.length === 1 ? "receita" : "receitas"}
+            </span>
+          </div>
+        )}
+      </div>
+      {!!error && <div className="alert alert-error">{String(error)}</div>}
     </>
   );
 }

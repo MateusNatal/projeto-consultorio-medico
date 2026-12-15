@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
+import Icon from "../../components/Icon";
+import PageHeader from "../../components/PageHeader";
 
 export default function AppointmentCreate() {
   const router = useRouter();
@@ -74,63 +76,80 @@ export default function AppointmentCreate() {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <form className="form-container" onSubmit={addAppointment}>
-        <h1 className="form-header">APPOINTMENT CREATION FORM</h1>
-        <div className="topic-box">
-        <div>
-          <label>Date</label>
-          <input
-            type="datetime-local"
-            name="date"
-            className="form-input"
-            onChange={(e: any) => setDate(e.target.value)}
-          />
+      <PageHeader
+        eyebrow="Agenda"
+        title="Nova consulta"
+        subtitle="Escolha a data, o médico e o paciente do atendimento."
+        back={{ href: "/home", label: "Voltar ao início" }}
+      />
+
+      <form className="form-card form-card--narrow glass" onSubmit={addAppointment}>
+        <div className="form-section-title">
+          <span className="badge-icon badge-icon--green">
+            <Icon name="calendar" size={20} />
+          </span>
+          Dados da consulta
         </div>
-        <div>
-          <label>Doctor</label>
-          <select
-            id="doctorId"
-            className="form-input"
-            onChange={(e: any) => setDoctorId(e.target.value)}
-          >
-            {doctors.map((doctor, i) => (
-              <option key={i} value={doctor._id}>
-                {doctor.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label>Pacient</label>
-          <select
-            id="pacientId"
-            className="form-input"
-            onChange={(e: any) => setPacientId(e.target.value)}
-          >
-            {pacients.map((pacient, i) => (
-              <option key={i} value={pacient._id}>
-                {pacient.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <button className="submit-button">Submit</button>
-        </div>
-        <div>
-          {error && (
-            <div
-              className="p-2 text-white border-gray-200 border-[1px] rounded-sm bg-red-400"
-              style={{ color: "red" }}
+
+        <div className="form-grid">
+          <div className="field field--full">
+            <label htmlFor="appointment-date">Data e horário</label>
+            <input
+              id="appointment-date"
+              type="datetime-local"
+              name="date"
+              className="input"
+              onChange={(e: any) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="field field--full">
+            <label htmlFor="doctorId">Médico</label>
+            <select
+              id="doctorId"
+              className="input"
+              defaultValue=""
+              onChange={(e: any) => setDoctorId(e.target.value)}
             >
-              {error}
-            </div>
-          )}
+              <option value="" disabled>
+                Selecione o médico
+              </option>
+              {doctors.map((doctor, i) => (
+                <option key={i} value={doctor._id}>
+                  {doctor.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field field--full">
+            <label htmlFor="pacientId">Paciente</label>
+            <select
+              id="pacientId"
+              className="input"
+              defaultValue=""
+              onChange={(e: any) => setPacientId(e.target.value)}
+            >
+              <option value="" disabled>
+                Selecione o paciente
+              </option>
+              {pacients.map((pacient, i) => (
+                <option key={i} value={pacient._id}>
+                  {pacient.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+
+        <div className="form-actions">
+          <Link href="/home" className="btn btn-ghost">
+            Cancelar
+          </Link>
+          <button className="btn btn-action">
+            <Icon name="check" size={18} />
+            Marcar consulta
+          </button>
         </div>
+        {error && <div className="alert alert-error">{error}</div>}
       </form>
     </>
   );

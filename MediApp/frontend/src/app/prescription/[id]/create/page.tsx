@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import Icon from "../../../components/Icon";
+import PageHeader from "../../../components/PageHeader";
 
 export default function PrescriptionCreate(params: any) {
   const router = useRouter();
@@ -13,9 +15,6 @@ export default function PrescriptionCreate(params: any) {
   const [error, setError] = useState<string | null>(null);
 
   const appointmentId = params.params.id;
-
-  const token = sessionStorage.getItem("token");
-  console.log("Token de autenticação: ", token); // Log do token
 
   const addPrescription = async (e: any) => {
     e.preventDefault();
@@ -69,63 +68,78 @@ export default function PrescriptionCreate(params: any) {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <form className="form-container" onSubmit={addPrescription}>
-        <h1 className="form-header">PRESCRIPTION CREATION FORM</h1>
-        <div>
-          <label>Prescription date</label>
-          <input
-            type="date"
-            name="date"
-            className="form-input"
-            value={date}
-            onChange={(e: any) => setDate(e.target.value)}
-          />
+      <PageHeader
+        eyebrow="Receitas"
+        title="Nova receita"
+        subtitle="Informe o medicamento, a dosagem e as orientações ao paciente."
+        back={{ href: "/home", label: "Voltar ao início" }}
+      />
+
+      <form className="form-card glass" onSubmit={addPrescription}>
+        <div className="form-section-title">
+          <span className="badge-icon">
+            <Icon name="pill" size={20} />
+          </span>
+          Prescrição
         </div>
-        <div>
-          <label>Medicine</label>
-          <textarea
-            name="medicine"
-            className="form-input"
-            value={medicine}
-            onChange={(e: any) => setMedicine(e.target.value)}
-          />
+
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="prescription-date">Data da receita</label>
+            <input
+              id="prescription-date"
+              type="date"
+              name="date"
+              className="input"
+              value={date}
+              onChange={(e: any) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="prescription-dosage">Dosagem</label>
+            <input
+              id="prescription-dosage"
+              name="dosage"
+              className="input"
+              placeholder="1 comprimido a cada 8 horas"
+              value={dosage}
+              onChange={(e: any) => setDosage(e.target.value)}
+            />
+          </div>
+          <div className="field field--full">
+            <label htmlFor="prescription-medicine">Medicamento</label>
+            <input
+              id="prescription-medicine"
+              name="medicine"
+              className="input"
+              placeholder="Nome e concentração, ex.: Dipirona 500 mg"
+              value={medicine}
+              onChange={(e: any) => setMedicine(e.target.value)}
+            />
+          </div>
+          <div className="field field--full">
+            <label htmlFor="prescription-instructions">Instruções</label>
+            <textarea
+              id="prescription-instructions"
+              name="instructions"
+              className="input"
+              placeholder="Orientações de uso para o paciente (opcional)"
+              value={instructions}
+              onChange={(e: any) => setInstructions(e.target.value)}
+            />
+          </div>
         </div>
-        <div>
-          <label>Dosage</label>
-          <textarea
-            name="dosage"
-            className="form-input"
-            value={dosage}
-            onChange={(e: any) => setDosage(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Instructions</label>
-          <textarea
-            name="instructions"
-            className="form-input"
-            value={instructions}
-            onChange={(e: any) => setInstructions(e.target.value)}
-          />
-        </div>
-        <div>
-          <button type="submit" className="submit-button">
-            Submit
+
+        <div className="form-actions">
+          <Link href="/home" className="btn btn-ghost">
+            Cancelar
+          </Link>
+          <button type="submit" className="btn btn-action">
+            <Icon name="check" size={18} />
+            Salvar receita
           </button>
         </div>
-        <div>
-          {error && (
-            <div
-              className="p-2 text-white border-gray-200 border-[1px] rounded-sm bg-red-400"
-              style={{ color: "red" }}
-            >
-              {error}
-            </div>
-          )}
-        </div>
+        {error && <div className="alert alert-error">{error}</div>}
       </form>
     </>
   );

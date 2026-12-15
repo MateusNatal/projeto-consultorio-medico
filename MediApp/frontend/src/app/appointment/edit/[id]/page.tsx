@@ -2,6 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import Icon from "../../../components/Icon";
+import PageHeader from "../../../components/PageHeader";
+import { toDateTimeLocal } from "../../../lib/format";
 
 export default function AppointmentEdit(params: any) {
   const router = useRouter();
@@ -89,81 +92,86 @@ export default function AppointmentEdit(params: any) {
 
   return (
     <>
-      <Link
-        className="font-medium text-blue-600 dark:text-blue-500 hover:underline"
-        href="/appointment/list"
+      <PageHeader
+        eyebrow="Agenda"
+        title="Editar consulta"
+        subtitle="Altere a data, o médico ou o paciente do atendimento."
+        back={{ href: "/appointment/list", label: "Voltar às consultas" }}
+      />
+
+      {/* key: recria o formulário quando os dados chegam, para os campos aparecerem preenchidos */}
+      <form
+        key={String((appointment as { _id?: string })._id ?? "carregando")}
+        className="form-card form-card--narrow glass"
+        onSubmit={edit}
       >
-        Voltar
-      </Link>
-      <form className="w-full" onSubmit={edit}>
-        <span className="font-bold text-yellow-500 py-2 block underline text-2xl">
-          Formulário Criação de Consulta
-        </span>
-        <div className="w-full py-2">
-          <label htmlFor="" className="text-sm font-bold py-2 block">
-            Data
-          </label>
-          <input
-            type="text"
-            defaultValue={appointment.date}
-            name="date"
-            className="w-full border-[1px] border-gray-200 p-2 rounded-sm"
-            onChange={(e: any) => setDate(e.target.value)}
-          />
+        <div className="form-section-title">
+          <span className="badge-icon badge-icon--green">
+            <Icon name="calendar" size={20} />
+          </span>
+          Dados da consulta
         </div>
-        <div className="w-full py-2">
-          <label htmlFor="" className="text-sm font-bold py-2 block">
-            Doctor
-          </label>
-          <select
-            id="doctorId"
-            onChange={(e: any) => setDoctorId(e.target.value)}
-          >
-            {doctors.map((doctor, i) => (
-              <option
-                key={i}
-                selected={appointment.doctorId === doctor._id ? true : false}
-                value={doctor._id}
-              >
-                {doctor.name}
-              </option>
-            ))}
-          </select>
+
+        <div className="form-grid">
+          <div className="field field--full">
+            <label htmlFor="appointment-date">Data e horário</label>
+            <input
+              id="appointment-date"
+              type="datetime-local"
+              defaultValue={toDateTimeLocal(appointment.date)}
+              name="date"
+              className="input"
+              onChange={(e: any) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="field field--full">
+            <label htmlFor="doctorId">Médico</label>
+            <select
+              id="doctorId"
+              className="input"
+              onChange={(e: any) => setDoctorId(e.target.value)}
+            >
+              {doctors.map((doctor, i) => (
+                <option
+                  key={i}
+                  selected={appointment.doctorId === doctor._id ? true : false}
+                  value={doctor._id}
+                >
+                  {doctor.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field field--full">
+            <label htmlFor="pacientId">Paciente</label>
+            <select
+              id="pacientId"
+              className="input"
+              onChange={(e: any) => setPacientId(e.target.value)}
+            >
+              {pacients.map((pacient, i) => (
+                <option
+                  key={i}
+                  selected={appointment.pacientId === pacient._id ? true : false}
+                  value={pacient._id}
+                >
+                  {pacient.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div className="w-full py-2">
-          <label htmlFor="" className="text-sm font-bold py-2 block">
-            Pacient
-          </label>
-          <select
-            id="pacientId"
-            onChange={(e: any) => setPacientId(e.target.value)}
-          >
-            {pacients.map((pacient, i) => (
-              <option
-                key={i}
-                selected={appointment.pacientId === pacient._id ? true : false}
-                value={pacient._id}
-              >
-                {pacient.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="w-full py-2">
-          <button className="w-20 p-2 text-white border-gray-200 border-[1px] rounded-sm bg-green-400">
-            Submit
+
+        <div className="form-actions">
+          <Link href="/appointment/list" className="btn btn-ghost">
+            Cancelar
+          </Link>
+          <button className="btn btn-action">
+            <Icon name="check" size={18} />
+            Salvar alterações
           </button>
         </div>
-        <div>
-          {error && (
-            <div
-              className="p-2 text-white border-gray-200 border-[1px] rounded-sm bg-red-400"
-              style={{ color: "red" }}
-            >
-              {error}
-            </div>
-          )}
-        </div>
+        {error && <div className="alert alert-error">{error}</div>}
       </form>
     </>
   );

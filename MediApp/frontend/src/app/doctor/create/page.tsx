@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import Icon from "../../components/Icon";
+import PageHeader from "../../components/PageHeader";
 
 export default function DoctorCreate() {
   const router = useRouter();
@@ -59,75 +61,108 @@ export default function DoctorCreate() {
 
   return (
     <>
-      <Link href="/home">
-        <button className="back-button">Back</button>
-      </Link>
-      <form className="form-container" onSubmit={addDoctor}>
-        <h1 className="form-header">DOCTOR CREATION FORM</h1>
-        <div className="topic-box">
-        <div>
-          <label>Name</label>
-          <input
-            type="text"
-            name="name"
-            className="form-input"
-            onChange={(e: any) => setName(e.target.value)}
-          />
+      <PageHeader
+        eyebrow="Equipe"
+        title="Novo médico"
+        subtitle="Cadastre o profissional e os dados de acesso ao sistema."
+        back={{ href: "/home", label: "Voltar ao início" }}
+      />
+
+      <form className="form-card glass" onSubmit={addDoctor}>
+        <div className="form-section-title">
+          <span className="badge-icon">
+            <Icon name="stethoscope" size={20} />
+          </span>
+          Dados do médico
         </div>
-        <div>
-          <label>Login</label>
-          <input
-            name="login"
-            className="form-input"
-            onChange={(e: any) => setLogin(e.target.value)}
-          />
+
+        <div className="form-grid">
+          <div className="field field--full">
+            <label htmlFor="doctor-name">Nome completo</label>
+            <input
+              id="doctor-name"
+              type="text"
+              name="name"
+              className="input"
+              placeholder="Dra. Helena Duarte"
+              onChange={(e: any) => setName(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-specialty">Especialidade</label>
+            <input
+              id="doctor-specialty"
+              name="medicalSpecialty"
+              className="input"
+              placeholder="Cardiologia"
+              onChange={(e: any) => setMedicalSpecialty(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-crm">Registro (CRM)</label>
+            <input
+              id="doctor-crm"
+              name="medicalRegistration"
+              className="input"
+              placeholder="CRM-MG 00000"
+              onChange={(e: any) => setMedicalRegistration(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-email">E-mail</label>
+            <input
+              id="doctor-email"
+              name="email"
+              className="input"
+              placeholder="nome@clinica.com"
+              onChange={(e: any) => setEmail(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-phone">Telefone</label>
+            <input
+              id="doctor-phone"
+              name="phone"
+              placeholder="99 91234-5678"
+              className="input"
+              onChange={(e: any) => setPhone(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-login">Login</label>
+            <input
+              id="doctor-login"
+              name="login"
+              className="input"
+              placeholder="usuário de acesso"
+              autoComplete="off"
+              onChange={(e: any) => setLogin(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="doctor-password">Senha</label>
+            <input
+              id="doctor-password"
+              name="password"
+              type="password"
+              className="input"
+              placeholder="••••••••"
+              autoComplete="new-password"
+              onChange={(e: any) => setPassword(e.target.value)}
+            />
+          </div>
         </div>
-        <div>
-          <label>Password</label>
-          <input
-            name="password"
-            className="form-input"
-            onChange={(e: any) => setPassword(e.target.value)}
-          />
+
+        <div className="form-actions">
+          <Link href="/home" className="btn btn-ghost">
+            Cancelar
+          </Link>
+          <button className="btn btn-action">
+            <Icon name="check" size={18} />
+            Cadastrar médico
+          </button>
         </div>
-        <div>
-          <label>Medical Specialty</label>
-          <input
-            name="medicalSpecialty"
-            className="form-input"
-            onChange={(e: any) => setMedicalSpecialty(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Medical Record</label>
-          <input
-            name="medicalRegistration"
-            className="form-input"
-            onChange={(e: any) => setMedicalRegistration(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Email</label>
-          <input
-            name="email"
-            className="form-input"
-            onChange={(e: any) => setEmail(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Phone number</label>
-          <input
-            name="phone"
-            placeholder="99 91234-5678"
-            className="form-input"
-            onChange={(e: any) => setPhone(e.target.value)}
-          />
-        </div>
-        </div>
-        <div>
-          <button className="submit-button">Submit</button>
-        </div>
-        <div>{error && <div className="error-message">{error}</div>}</div>
+        {error && <div className="alert alert-error">{error}</div>}
       </form>
     </>
   );
