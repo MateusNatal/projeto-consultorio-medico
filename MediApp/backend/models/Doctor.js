@@ -28,17 +28,19 @@ const doctorSchema = new Schema({
   email: {
     type: String,
     required: [true, "Email contact is required."],
-    validator: function (v) {
-      return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v);
-      // regex validando email
+    validate: {
+      validator: function (v) {
+        return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v);
+        // regex validando email
+      },
+      message: (props) =>
+        `${props.value} This is not a valid email address. Please use the format example@domain.com`,
     },
-    message: (props) =>
-      `${props.value} This is not a valid email address. Please use the format example@domain.com`,
   },
   phone: {
     type: String,
     required: [true, "Phone number is required."],
-    validade: {
+    validate: {
       validator: function (v) {
         return /^\d{2} 9\d{4}-\d{4}$/.test(v);
         // regex validando telefone

@@ -9,6 +9,7 @@ const pacientSchema = new Schema({
   },
   birthDate: {
     type: Date,
+    required: [true, "Birth Date is required."],
   },
   email: {
     type: String,
@@ -17,6 +18,14 @@ const pacientSchema = new Schema({
   phone: {
     type: String,
     required: [true, "Phone number is required."],
+    validate: {
+      validator: function (v) {
+        return /^\d{2} 9\d{4}-\d{4}$/.test(v);
+        // regex validando telefone
+      },
+      message: (props) =>
+        `${props.value} This is not a valid phone value. Please use the following format 99 91234-4567`,
+    },
   },
   createdAt: {
     type: Date,

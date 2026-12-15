@@ -37,7 +37,7 @@ describe("Pacient Repository Test", () => {
     const name = null;
     const pacient = new Pacient({ name, birthDate, email, phone });
 
-    expect(async () => {
+    await expect(async () => {
       await PacientRepository.savePacient(pacient);
     }).rejects.toThrow(
       new Error("ValidationError: name: Pacient name is required.")
@@ -48,18 +48,18 @@ describe("Pacient Repository Test", () => {
     const birthDate = null;
     const pacient = new Pacient({ name, birthDate, email, phone });
 
-    expect(async () => {
+    await expect(async () => {
       await PacientRepository.savePacient(pacient);
     }).rejects.toThrow(
       new Error("ValidationError: birthDate: Birth Date is required.")
     );
   });
 
-  it("Should receive error when missing birth date", async () => {
+  it("Should receive error when missing email", async () => {
     const email = null;
     const pacient = new Pacient({ name, birthDate, email, phone });
 
-    expect(async () => {
+    await expect(async () => {
       await PacientRepository.savePacient(pacient);
     }).rejects.toThrow(
       new Error("ValidationError: email: Email contact is required.")
@@ -70,7 +70,7 @@ describe("Pacient Repository Test", () => {
     const phone = null;
     const pacient = new Pacient({ name, birthDate, email, phone });
 
-    expect(async () => {
+    await expect(async () => {
       await PacientRepository.savePacient(pacient);
     }).rejects.toThrow(
       new Error("ValidationError: phone: Phone number is required.")
@@ -81,7 +81,7 @@ describe("Pacient Repository Test", () => {
     const phone = "11988772201";
     const pacient = new Pacient({ name, birthDate, email, phone });
 
-    expect(async () => {
+    await expect(async () => {
       await PacientRepository.savePacient(pacient);
     }).rejects.toThrow(
       new Error(

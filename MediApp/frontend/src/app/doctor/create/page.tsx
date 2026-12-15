@@ -118,6 +118,7 @@ export default function DoctorCreate() {
           <label>Phone number</label>
           <input
             name="phone"
+            placeholder="99 91234-5678"
             className="form-input"
             onChange={(e: any) => setPhone(e.target.value)}
           />
