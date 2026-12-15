@@ -1,12 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function PrescriptionCreate() {
-  const router = useRouter();
-
   useEffect(() => {
     fetch("http://127.0.0.1:3001/prescriptions", {
       method: "GET",
@@ -21,28 +18,34 @@ export default function PrescriptionCreate() {
       });
   }, []);
 
-  const [file, setFile] = useState<Blob>();
+  const [file, setFile] = useState<File>();
   const [error, setError] = useState<string | unknown>("");
 
   const [prescriptions, setPrescriptions] = useState(new Array());
 
   const uploadPrescription = async (id: any) => {
+    if (!file) {
+      setError("Escolha um arquivo antes de enviar.");
+      return;
+    }
     try {
+      // FormData monta o multipart com o boundary; o Content-Type não deve ser definido à mão
+      const formData = new FormData();
+      formData.append("file", file);
+
       const res = await fetch(
         "http://127.0.0.1:3001/uploadPrescription/" + id,
         {
           method: "POST",
           headers: {
-            "Content-Type": "multipart/form-data",
             Authorization: sessionStorage.getItem("token") || "",
           },
-          body: file,
+          body: formData,
         }
       );
 
-      router.push("/prescription/upload");
-      // handle the error
       if (!res.ok) throw new Error(await res.text());
+      window.location.reload();
     } catch (error) {
       setError(error);
     }
@@ -57,15 +60,14 @@ export default function PrescriptionCreate() {
         },
       });
 
+      if (!res.ok) throw new Error(await res.text());
+
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = id + ".pdf";
       link.click();
-
-      // handle the error
-      if (!res.ok) throw new Error(await res.text());
     } catch (error) {
       setError(error);
     }
@@ -171,6 +173,7 @@ export default function PrescriptionCreate() {
             ))}
         </tbody>
       </table>
+      {!!error && <div className="error-message">{String(error)}</div>}
     </>
   );
 }

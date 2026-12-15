@@ -26,7 +26,7 @@ export default function AppointmentCreate() {
       .then((data) => {
         setDoctors(data);
       });
-  }, [doctors]);
+  }, []);
 
   useEffect(() => {
     fetch("http://127.0.0.1:3001/pacients", {
@@ -40,7 +40,7 @@ export default function AppointmentCreate() {
       .then((data) => {
         setPacients(data);
       });
-  }, [pacients]);
+  }, []);
 
   const addAppointment = async (e: any) => {
     e.preventDefault();

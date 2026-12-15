@@ -28,7 +28,7 @@ export default function AppointmentEdit(params: any) {
       .then((data) => {
         setAppointment(data);
       });
-  }, [appointment]);
+  }, [id]);
 
   useEffect(() => {
     fetch("http://127.0.0.1:3001/doctors", {
@@ -42,7 +42,7 @@ export default function AppointmentEdit(params: any) {
       .then((data) => {
         setDoctors(data);
       });
-  }, [doctors]);
+  }, []);
 
   useEffect(() => {
     fetch("http://127.0.0.1:3001/pacients", {
@@ -56,7 +56,7 @@ export default function AppointmentEdit(params: any) {
       .then((data) => {
         setPacients(data);
       });
-  }, [pacients]);
+  }, []);
 
   const edit = async (e: any) => {
     e.preventDefault();

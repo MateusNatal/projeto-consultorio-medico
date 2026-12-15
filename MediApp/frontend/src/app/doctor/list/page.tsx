@@ -60,7 +60,7 @@ export default function DoctorList() {
 
       const content = await response.json();
 
-      if (content.login) {
+      if (response.ok && content?._id) {
         window.location.reload();
       } else {
         setError(content.error || "Erro desconhecido ao excluir o médico.");

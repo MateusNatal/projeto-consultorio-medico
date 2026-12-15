@@ -1,17 +1,18 @@
 import express from "express";
 import PrescriptionService from "../services/PrescriptionService.js";
 import multer from "multer";
-import process from "process";
 import path from "path";
+import { PRESCRIPTIONS_DIR } from "../config/paths.js";
 
 let router = express.Router();
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "./MediApp/prescriptions/");
+    cb(null, PRESCRIPTIONS_DIR);
   },
   filename: function (req, file, cb) {
-    cb(null, file.originalname);
+    // Nome do arquivo = id da receita, para não depender do nome enviado pelo usuário
+    cb(null, `${req.params.id}${path.extname(file.originalname)}`);
   },
 });
 const upload = multer({ storage: storage });
@@ -21,10 +22,15 @@ router.post(
   async (req, res) => {
     try {
       const { id } = req.params;
-      let prescription = await PrescriptionService.getPrescription(is);
-
-      const file = `./MediApp/prescriptions/${req.file.originalname}`;
-      prescription = await PrescriptionService.updatePrescription(id, { file });
+      if (!req.file) {
+        return res.status(400).send({ error: "Nenhum arquivo enviado." });
+      }
+      const prescription = await PrescriptionService.updatePrescription(id, {
+        file: req.file.filename,
+      });
+      if (!prescription) {
+        return res.status(404).send({ error: "Receita não encontrada." });
+      }
       return res.status(200).send(prescription);
     } catch (error) {
       console.error(error);
@@ -37,7 +43,11 @@ router.get("/readPrescription/:id", async (req, res) => {
   const { id } = req.params;
   try {
     const prescription = await PrescriptionService.getPrescription(id);
-    let filePath = path.resolve(process.cwd() + "/../" + prescription.file);
+    if (!prescription || !prescription.file) {
+      return res.status(404).send({ error: "Arquivo da receita não encontrado." });
+    }
+    // basename também aceita registros antigos salvos como "./MediApp/prescriptions/x.pdf"
+    const filePath = path.join(PRESCRIPTIONS_DIR, path.basename(prescription.file));
     res.status(200).sendFile(filePath);
   } catch (error) {
     console.error(error);

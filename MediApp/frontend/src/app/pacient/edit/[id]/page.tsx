@@ -13,37 +13,6 @@ export default function PacientEdit(params: any) {
   const [error, setError] = useState<string | null>(null);
   const [pacient, setPacient] = useState({ name, birthDate, email, phone });
 
-  const [doctors, setDoctors] = useState(new Array());
-  const [pacients, setPacients] = useState(new Array());
-
-  useEffect(() => {
-    fetch("http://127.0.0.1:3001/doctors", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: sessionStorage.getItem("token") || "",
-      },
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        setDoctors(data);
-      });
-  }, [doctors]);
-
-  useEffect(() => {
-    fetch("http://127.0.0.1:3001/pacients", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: sessionStorage.getItem("token") || "",
-      },
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        setPacients(data);
-      });
-  }, [pacients]);
-
   const id = params.params.id;
 
   useEffect(() => {
@@ -56,15 +25,11 @@ export default function PacientEdit(params: any) {
     })
       .then((response) => response.json())
       .then((data) => {
-        data.birthDate =
-          data.birthDate.substring(8, 10) +
-          "/" +
-          data.birthDate.substring(5, 7) +
-          "/" +
-          data.birthDate.substring(0, 4);
+        // Mantém o formato yyyy-mm-dd, que o input type="date" e o backend entendem
+        data.birthDate = data.birthDate ? data.birthDate.substring(0, 10) : "";
         setPacient(data);
       });
-  }, [pacient]);
+  }, [id]);
 
   const edit = async (e: any) => {
     e.preventDefault();
@@ -125,7 +90,7 @@ export default function PacientEdit(params: any) {
             Nascimento
           </label>
           <input
-            type="text"
+            type="date"
             name="birthDate"
             defaultValue={pacient.birthDate}
             className="w-full border-[1px] border-gray-200 p-2 rounded-sm"

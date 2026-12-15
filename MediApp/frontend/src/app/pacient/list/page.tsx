@@ -16,7 +16,7 @@ export default function PacientList() {
     })
       .then((response) => response.json())
       .then((data) => setPacients(data));
-  }, [pacients]);
+  }, []);
 
   const deletePacient = async (id: any) => {
     const add = await fetch(`http://127.0.0.1:3001/pacients/${id}`, {
@@ -28,10 +28,10 @@ export default function PacientList() {
     });
     const content = await add.json();
 
-    if (content.login) {
+    if (add.ok && content?._id) {
       window.location.reload();
     } else {
-      setError(content.error);
+      setError(content?.error || "Erro ao excluir o paciente.");
     }
   };
 

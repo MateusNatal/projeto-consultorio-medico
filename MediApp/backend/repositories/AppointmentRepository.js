@@ -35,7 +35,7 @@ const updateAppointment = async (id, { date, doctorId, pacientId }) => {
 
 const deleteAppointment = async (id) => {
   try {
-    return await Appointment.findByIdAndUpdate(id);
+    return await Appointment.findByIdAndDelete(id);
   } catch (error) {
     throw new Error(error);
   }

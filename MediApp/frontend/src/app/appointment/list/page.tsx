@@ -20,7 +20,7 @@ export default function AppointmentList() {
       .then((data) => {
         setAppointments(data);
       });
-  }, [appointments]);
+  }, []);
 
   useEffect(() => {
     fetch("http://127.0.0.1:3001/doctors", {
@@ -34,7 +34,7 @@ export default function AppointmentList() {
       .then((data) => {
         setDoctors(data);
       });
-  }, [doctors]);
+  }, []);
 
   useEffect(() => {
     fetch("http://127.0.0.1:3001/pacients", {
@@ -48,7 +48,7 @@ export default function AppointmentList() {
       .then((data) => {
         setPacients(data);
       });
-  }, [pacients]);
+  }, []);
 
   const deleteAppointment = async (id: any) => {
     const add = await fetch(`http://127.0.0.1:3001/appointments/${id}`, {
@@ -60,10 +60,10 @@ export default function AppointmentList() {
     });
     const content = await add.json();
 
-    if (content.date) {
+    if (add.ok && content?._id) {
       window.location.reload();
     } else {
-      setError(content.error);
+      setError(content?.error || "Erro ao excluir a consulta.");
     }
   };
 

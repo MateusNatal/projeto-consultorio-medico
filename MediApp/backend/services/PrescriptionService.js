@@ -4,6 +4,8 @@ import DoctorService from "./DoctorService.js";
 import PacientService from "./PacientService.js";
 import PDFDocument from "pdfkit";
 import fs from "fs";
+import path from "path";
+import { PRESCRIPTIONS_DIR } from "../config/paths.js";
 
 const getAllPrescriptions = async () => {
   return await PrescriptionRepository.getAllPrescriptions();
@@ -55,19 +57,24 @@ const generatePrescriptionFile = async (prescription) => {
   const doctor = await DoctorService.getDoctor(appointment.doctorId);
 
   const id = prescription._id;
+  const fileName = `${id}.pdf`;
   const document = new PDFDocument({ font: "Courier" });
-  const filePath = `./MediApp/prescriptions/${id}.pdf`;
+  const stream = fs.createWriteStream(path.join(PRESCRIPTIONS_DIR, fileName));
+  const finished = new Promise((resolve, reject) => {
+    stream.on("finish", resolve);
+    stream.on("error", reject);
+  });
 
-  document.pipe(fs.createWhiteStream(filePath));
-  document.fontSize(16).text(`Pacient name: "+ ${pacient.name}`);
-  document.fontSize(16).text(`Doctor name: "+ ${doctor.name}`);
-  const recipe = `Medicine: ${prescription.medicine}`;
-
-  document.fontSize(12).text(recipe);
-  document.fontSize(12).text(`Dose: "+ ${prescription.dosage}`);
-  document.fontSize(12).text(`Instructions: "+ ${prescription.instructions}`);
+  document.pipe(stream);
+  document.fontSize(16).text(`Pacient name: ${pacient.name}`);
+  document.fontSize(16).text(`Doctor name: ${doctor.name}`);
+  document.fontSize(12).text(`Medicine: ${prescription.medicine}`);
+  document.fontSize(12).text(`Dose: ${prescription.dosage}`);
+  document.fontSize(12).text(`Instructions: ${prescription.instructions ?? ""}`);
   document.end();
-  return prescription;
+  await finished;
+
+  return await PrescriptionRepository.updatePrescription(id, { file: fileName });
 };
 
 const prescriptionService = {

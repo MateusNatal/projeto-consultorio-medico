@@ -25,7 +25,7 @@ router.get("/getDoctor/:id", async (req, res) => {
   }
 });
 
-router.post("/postDoctor", async function (req, res) {
+export async function createDoctor(req, res) {
   const {
     name,
     login,
@@ -51,7 +51,9 @@ router.post("/postDoctor", async function (req, res) {
     console.error(error);
     res.status(500).send("Falha ao registrar médico" + error);
   }
-});
+}
+
+router.post("/postDoctor", createDoctor);
 
 router.put("/doctors/:id", async (req, res) => {
   const { id } = req.params;

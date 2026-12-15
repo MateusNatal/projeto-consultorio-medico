@@ -1,6 +1,7 @@
 import express from "express";
 import appointmentController from "./AppointmentController.js";
-import doctorController from "./DoctorController.js";
+import doctorController, { createDoctor } from "./DoctorController.js";
+import Doctor from "../models/Doctor.js";
 import pacientController from "./PacientController.js";
 import prescriptionController from "./PrescriptionController.js";
 import doctorService from "../services/DoctorService.js";
@@ -34,6 +35,20 @@ router.post("/login", async (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: "Login failed." });
+  }
+});
+
+// Cadastro do primeiro médico: sem nenhum médico no banco ninguém consegue logar,
+// então essa rota fica aberta apenas enquanto a coleção estiver vazia.
+router.post("/postDoctor", async (req, res, next) => {
+  try {
+    const doctorCount = await Doctor.countDocuments();
+    if (doctorCount === 0) {
+      return createDoctor(req, res);
+    }
+    next();
+  } catch (error) {
+    next(error);
   }
 });
 

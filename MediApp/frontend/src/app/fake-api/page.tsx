@@ -3,8 +3,16 @@ import React, { useState } from "react";
 import axios from "axios";
 import Link from "next/link";
 
+type FakeUser = {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+  phone: string;
+};
+
 export default function FakeApi() {
-  const [fakeApiData, setFakeApiData] = useState(null);
+  const [fakeApiData, setFakeApiData] = useState<FakeUser[] | null>(null);
 
   const requestFakeApi = async () => {
     try {
@@ -35,7 +43,7 @@ export default function FakeApi() {
         </thead>
         <tbody>
           {!!fakeApiData &&
-            fakeApiData.map((data: any) => (
+            fakeApiData.map((data) => (
               <tr key={data.id}>
                 <td>{data.name}</td>
                 <td>{data.username}</td>
